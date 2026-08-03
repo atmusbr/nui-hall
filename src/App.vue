@@ -6,10 +6,13 @@ import { applyMainColor, fetchVrpMainHex } from "@utils/theme";
 import Toasts from "@components/Toasts.vue";
 import MediaPage from "@views/MediaPage.vue";
 import EffectsBar from "@components/EffectsBar.vue";
-import Close from "@icons/Close.vue";
 import Scribble from "@icons/Scribble.vue";
 
 const hall = useHallStore();
+
+const onAvatarError = (e) => {
+  e.target.src = "./images/user.svg";
+};
 
 onMounted(async () => {
   applyMainColor(await fetchVrpMainHex());
@@ -93,13 +96,19 @@ onMounted(async () => {
 
           <EffectsBar />
 
-          <button
-            type="button"
-            class="size-10 min-w-10 rounded-full bg-white/[0.05] ring-1 ring-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors"
-            @click="hall.hideUi"
-          >
-            <Close class="size-4" />
-          </button>
+          <div class="flex items-center gap-4 overflow-hidden">
+            <div class="flex flex-col items-end text-right overflow-hidden">
+              <p class="text-sm text-white/50">Olá, seja bem-vindo(a)</p>
+              <p class="font-semibold truncate">{{ hall.name }}</p>
+            </div>
+            <div class="size-12 min-w-12">
+              <img
+                :src="hall.avatar ?? './images/user.svg'"
+                class="w-full h-full rounded-full object-cover object-center"
+                @error="onAvatarError"
+              />
+            </div>
+          </div>
         </div>
 
         <div class="relative flex-1 overflow-hidden">

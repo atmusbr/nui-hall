@@ -301,7 +301,7 @@ if (import.meta.env.DEV && isBrowser()) {
   else document.addEventListener("DOMContentLoaded", applyAssets);
 
   window.nui = {
-    open: () => send("hall:show"),
+    open: () => send("hall:show", { name: "Felipe Medeiros" }),
     close: () => send("hall:hide"),
     sync: (overrides) => sendSync(overrides),
     error: (message) => send("hall:error", { error: message }),
@@ -311,7 +311,7 @@ if (import.meta.env.DEV && isBrowser()) {
     send("hall:ready", { lang: LANG });
     sendQueue();
     sendSync();
-    send("hall:show");
+    send("hall:show", { name: "Felipe Medeiros" });
 
     // Avança o tempo de reprodução, igual ao tick do servidor real.
     setInterval(() => {

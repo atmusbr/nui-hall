@@ -15,6 +15,8 @@ export const useHallStore = defineStore("hall", () => {
   // --- estado geral ---
   const visible = ref(false);
   const lang = ref({});
+  const name = ref(null);
+  const avatar = ref(null);
 
   // --- player ---
   const playing = ref(false);
@@ -73,6 +75,12 @@ export const useHallStore = defineStore("hall", () => {
         break;
       case "hall:show":
         visible.value = true;
+        name.value = data.name ?? name.value;
+        fetchNui("Avatar", undefined, "mugshot")
+          .then((response) => {
+            if (response) avatar.value = response;
+          })
+          .catch(() => {});
         break;
       case "hall:hide":
         visible.value = false;
@@ -328,6 +336,8 @@ export const useHallStore = defineStore("hall", () => {
   return {
     visible,
     lang,
+    name,
+    avatar,
     playing,
     stopped,
     loop,
