@@ -68,6 +68,11 @@ if (import.meta.env.DEV && isBrowser()) {
 
   const send = (type, data = {}) => window.postMessage({ type, ...data }, "*");
 
+  // O painel administrativo usa o contrato {Action,Payload} do useNuiEvent, não
+  // o {type,...} da interface do jogador — daí um emissor separado.
+  const sendAdmin = (Action, Payload) =>
+    window.postMessage({ Action, Payload }, "*");
+
   const mockQueue = [
     {
       url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
@@ -261,6 +266,477 @@ if (import.meta.env.DEV && isBrowser()) {
     },
   };
 
+  // ---------------------------------------------------------------------------
+  // Painel administrativo
+  // ---------------------------------------------------------------------------
+  const adminAreas = [
+    {
+      AreaId: "Legion",
+      Name: "Legion Square",
+      Permission: "Admin-2",
+      Enabled: true,
+      MaxVolumePercent: 100,
+      HasScreens: false,
+      HasSmokers: false,
+      HasSparklers: false,
+      HasSpotlights: true,
+      HasSpeakers: true,
+      HasBassSmoke: false,
+      HasBassSparklers: false,
+      Coords: { x: 195.0, y: -933.0, z: 30.0 },
+    },
+    {
+      AreaId: "Vanilla",
+      Name: "Vanilla Unicorn",
+      Permission: "Vanilla-2",
+      Enabled: true,
+      MaxVolumePercent: 80,
+      HasScreens: true,
+      HasSmokers: true,
+      HasSparklers: true,
+      HasSpotlights: true,
+      HasSpeakers: true,
+      HasBassSmoke: true,
+      HasBassSparklers: true,
+      Coords: { x: 127.0, y: -1298.0, z: 29.0 },
+    },
+    {
+      AreaId: "VinewoodBowl",
+      Name: "Vinewood Bowl",
+      Permission: "Admin-2",
+      Enabled: true,
+      MaxVolumePercent: 100,
+      HasScreens: true,
+      HasSmokers: true,
+      HasSparklers: true,
+      HasSpotlights: true,
+      HasSpeakers: true,
+      HasBassSmoke: true,
+      HasBassSparklers: true,
+      Coords: { x: 678.75, y: 556.23, z: 129.05 },
+    },
+  ];
+
+  const defaultSettings = () => ({
+    bassSmoke: false,
+    bassSparklers: false,
+    whiteSpotlights: false,
+    dynamicSpotlights: false,
+    scenesEnabled: false,
+    photorythmicSpotlights: true,
+    videoToggle: true,
+  });
+
+  const adminQueues = {
+    Legion: mockQueue.map((entry) => ({ ...entry })),
+    Vanilla: [],
+    VinewoodBowl: mockQueue.slice(0, 1).map((entry) => ({ ...entry })),
+  };
+
+  const adminLive = [
+    {
+      Key: "Legion",
+      AreaId: "Legion",
+      BucketId: 0,
+      Name: "Legion Square",
+      PlayerCount: 2,
+      Players: [
+        {
+          Source: 12,
+          Passport: 3311,
+          Name: "Felipe Medeiros",
+          IsController: true,
+          IsUpdater: true,
+          HasPanel: true,
+        },
+        {
+          Source: 27,
+          Passport: 4102,
+          Name: "Ana Souza",
+          IsController: false,
+          IsUpdater: false,
+          HasPanel: false,
+        },
+      ],
+      Controller: { Source: 12, Passport: 3311, Name: "Felipe Medeiros" },
+      Updater: { Source: 12, Passport: 3311, Name: "Felipe Medeiros" },
+      Media: {
+        Playing: true,
+        Stopped: false,
+        Time: 87,
+        Duration: 213,
+        Volume: 50,
+        Loop: false,
+        Url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        Title: "Never Gonna Give You Up",
+        ThumbnailUrl: "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg",
+        ThumbnailTitle: "Never Gonna Give You Up",
+        Icon: "fas fa-film icon",
+      },
+      Screens: {
+        AdvancingAt: null,
+        AdvancedAt: null,
+        RetractingAt: null,
+        RetractedAt: null,
+        Now: 0,
+        State: "none",
+      },
+      Settings: defaultSettings(),
+      QueueCount: adminQueues.Legion.length,
+    },
+    {
+      Key: "Vanilla",
+      AreaId: "Vanilla",
+      BucketId: 0,
+      Name: "Vanilla Unicorn",
+      PlayerCount: 0,
+      Players: [],
+      Controller: null,
+      Updater: null,
+      Media: {
+        Playing: false,
+        Stopped: true,
+        Time: 0,
+        Duration: null,
+        Volume: 40,
+        Loop: false,
+        Url: null,
+        Title: null,
+        ThumbnailUrl: null,
+        ThumbnailTitle: null,
+        Icon: null,
+      },
+      Screens: {
+        AdvancingAt: 1000,
+        AdvancedAt: 2000,
+        RetractingAt: null,
+        RetractedAt: null,
+        Now: 5000,
+        State: "advanced",
+      },
+      Settings: { ...defaultSettings(), bassSmoke: true },
+      QueueCount: 0,
+    },
+    {
+      Key: "VinewoodBowl:42",
+      AreaId: "VinewoodBowl",
+      BucketId: 42,
+      Name: "Vinewood Bowl",
+      PlayerCount: 1,
+      Players: [
+        {
+          Source: 55,
+          Passport: 7788,
+          Name: "Carlos Lima",
+          IsController: false,
+          IsUpdater: true,
+          HasPanel: false,
+        },
+      ],
+      Controller: null,
+      Updater: { Source: 55, Passport: 7788, Name: "Carlos Lima" },
+      Media: {
+        Playing: false,
+        Stopped: false,
+        Time: 12,
+        Duration: 240,
+        Volume: 70,
+        Loop: true,
+        Url: "https://www.twitch.tv/videos/123456789",
+        Title: "Live de teste",
+        ThumbnailUrl: null,
+        ThumbnailTitle: "Live de teste",
+        Icon: "fas fa-film icon",
+      },
+      Screens: {
+        AdvancingAt: null,
+        AdvancedAt: null,
+        RetractingAt: 1000,
+        RetractedAt: 2000,
+        Now: 5000,
+        State: "retracted",
+      },
+      Settings: defaultSettings(),
+      QueueCount: adminQueues.VinewoodBowl.length,
+    },
+  ];
+
+  const adminPlaylists = {
+    Legion: [
+      {
+        Id: "pl_mock_1",
+        Name: "Set de sábado",
+        Count: 2,
+        Entries: mockQueue.slice(0, 2).map((entry) => ({
+          Url: entry.url,
+          Title: entry.title,
+          ThumbnailUrl: entry.thumbnailUrl,
+          ThumbnailTitle: entry.thumbnailTitle,
+          Icon: entry.icon,
+          Duration: entry.duration,
+        })),
+      },
+    ],
+  };
+
+  let playlistSequence = 1;
+
+  const liveByKey = (key) => adminLive.find((entry) => entry.Key === key);
+
+  const queueOf = (key) => {
+    const entry = liveByKey(key);
+    return entry ? (adminQueues[entry.AreaId] ??= []) : [];
+  };
+
+  const queuePayload = (key) =>
+    queueOf(key).map((entry, index) => ({
+      Position: index + 1,
+      Url: entry.url ?? entry.Url,
+      Title: entry.title ?? entry.Title,
+      ThumbnailUrl: entry.thumbnailUrl ?? entry.ThumbnailUrl,
+      ThumbnailTitle: entry.thumbnailTitle ?? entry.ThumbnailTitle,
+      Icon: entry.icon ?? entry.Icon,
+      Duration: entry.duration ?? entry.Duration,
+      Manual: false,
+    }));
+
+  const syncQueueCount = (key) => {
+    const entry = liveByKey(key);
+    if (entry) entry.QueueCount = queueOf(key).length;
+  };
+
+  const adminResult = (key, message) => {
+    syncQueueCount(key);
+    return {
+      Success: true,
+      Message: message,
+      Live: liveByKey(key),
+      Queue: queuePayload(key),
+    };
+  };
+
+  const adminCallbacks = {
+    AdminClose: () => {
+      sendAdmin("AdminClose");
+      return true;
+    },
+    Queue: (body) => ({ Key: body.Key, Queue: queuePayload(body.Key) }),
+    Media: (body) => {
+      const entry = liveByKey(body.Key);
+      if (!entry) return { Success: false, Message: "Área não encontrada." };
+
+      const queue = queueOf(body.Key);
+
+      switch (body.Action) {
+        case "play":
+          entry.Media.Playing = true;
+          entry.Media.Stopped = false;
+          break;
+        case "pause":
+          entry.Media.Playing = false;
+          break;
+        case "stop":
+          entry.Media.Playing = false;
+          entry.Media.Stopped = true;
+          entry.Media.Time = 0;
+          break;
+        case "skip": {
+          const next = queue.shift();
+          if (next) {
+            entry.Media.Url = next.url ?? next.Url;
+            entry.Media.Title = next.title ?? next.Title;
+            entry.Media.ThumbnailUrl = next.thumbnailUrl ?? next.ThumbnailUrl;
+            entry.Media.ThumbnailTitle =
+              next.thumbnailTitle ?? next.ThumbnailTitle;
+            entry.Media.Duration = next.duration ?? next.Duration;
+            entry.Media.Time = 0;
+          } else {
+            entry.Media.Playing = false;
+            entry.Media.Stopped = true;
+          }
+          break;
+        }
+        case "loop":
+          entry.Media.Loop = !entry.Media.Loop;
+          break;
+        case "volume":
+          entry.Media.Volume = Number(body.Value) || 0;
+          break;
+        case "seek":
+          entry.Media.Time = Number(body.Value) || 0;
+          break;
+      }
+
+      return adminResult(body.Key);
+    },
+    QueueAction: (body) => {
+      const queue = queueOf(body.Key);
+      const index = Number(body.Position) - 1;
+
+      switch (body.Action) {
+        case "clear":
+          queue.length = 0;
+          break;
+        case "remove":
+          queue.splice(index, 1);
+          break;
+        case "now": {
+          const [item] = queue.splice(index, 1);
+          const entry = liveByKey(body.Key);
+          if (item && entry) {
+            entry.Media.Url = item.url ?? item.Url;
+            entry.Media.Title = item.title ?? item.Title;
+            entry.Media.ThumbnailUrl = item.thumbnailUrl ?? item.ThumbnailUrl;
+            entry.Media.Duration = item.duration ?? item.Duration;
+            entry.Media.Time = 0;
+          }
+          break;
+        }
+        case "next": {
+          const [item] = queue.splice(index, 1);
+          if (item) queue.unshift(item);
+          break;
+        }
+        case "reorder": {
+          const [item] = queue.splice(index, 1);
+          if (item) queue.splice(Number(body.ToPosition) - 1, 0, item);
+          break;
+        }
+      }
+
+      return adminResult(body.Key);
+    },
+    QueueAdd: (body) => {
+      const queue = queueOf(body.Key);
+      const entries = body.Entries || [];
+      queue.push(...entries);
+
+      return {
+        ...adminResult(body.Key, `${entries.length} mídia(s) adicionada(s).`),
+        Added: entries.length,
+        Skipped: 0,
+      };
+    },
+    Effects: (body) => {
+      const entry = liveByKey(body.Key);
+      if (!entry) return { Success: false, Message: "Área não encontrada." };
+
+      if (body.Action === "toggle" && body.Setting) {
+        entry.Settings[body.Setting] = !entry.Settings[body.Setting];
+
+        if (entry.Settings[body.Setting]) {
+          if (body.Setting === "whiteSpotlights")
+            entry.Settings.dynamicSpotlights = false;
+          if (body.Setting === "dynamicSpotlights")
+            entry.Settings.whiteSpotlights = false;
+        }
+      } else if (body.Action === "screensAdvance") {
+        entry.Screens.State = "advanced";
+      } else if (body.Action === "screensRetract") {
+        entry.Screens.State = "retracted";
+      } else if (body.Action === "screensReset") {
+        entry.Screens.State = "none";
+      }
+
+      console.log("[mock] Effects", body);
+      return { Success: true, Live: entry };
+    },
+    KickController: (body) => {
+      const entry = liveByKey(body.Key);
+      if (!entry?.Controller)
+        return { Success: false, Message: "Nenhum controlador ativo." };
+
+      entry.Players = entry.Players.map((player) => ({
+        ...player,
+        IsController: false,
+        HasPanel: false,
+      }));
+      entry.Controller = null;
+
+      return { Success: true, Message: "Controlador removido.", Live: entry };
+    },
+    Resync: (body) => ({
+      Success: true,
+      Message: "Área sincronizada.",
+      Live: liveByKey(body.Key),
+    }),
+    SavePlaylist: (body) => {
+      const list = (adminPlaylists[body.AreaId] ??= []);
+      const entries = body.Entries || [];
+
+      let playlist = list.find((item) => item.Id === body.Id);
+      if (playlist) {
+        playlist.Name = body.Name;
+        playlist.Entries = entries;
+        playlist.Count = entries.length;
+      } else {
+        playlist = {
+          Id: `pl_mock_${++playlistSequence}`,
+          Name: body.Name,
+          Count: entries.length,
+          Entries: entries,
+        };
+        list.push(playlist);
+      }
+
+      sendAdmin("PlaylistUpdated", { AreaId: body.AreaId, Playlist: playlist });
+
+      return {
+        Success: true,
+        Message: body.Id ? "Playlist atualizada." : "Playlist criada.",
+        AreaId: body.AreaId,
+        Playlist: playlist,
+      };
+    },
+    DeletePlaylist: (body) => {
+      const list = adminPlaylists[body.AreaId] || [];
+      const index = list.findIndex((item) => item.Id === body.Id);
+      if (index === -1)
+        return { Success: false, Message: "Playlist não encontrada." };
+
+      list.splice(index, 1);
+      sendAdmin("PlaylistRemoved", { AreaId: body.AreaId, Id: body.Id });
+
+      return { Success: true, Message: "Playlist excluída." };
+    },
+    ApplyPlaylist: (body) => {
+      const playlist = (adminPlaylists[body.AreaId] || []).find(
+        (item) => item.Id === body.Id,
+      );
+      if (!playlist)
+        return { Success: false, Message: "Playlist não encontrada." };
+
+      const queue = queueOf(body.Key);
+      if (body.Mode === "replace") queue.length = 0;
+      queue.push(...playlist.Entries);
+
+      return {
+        ...adminResult(
+          body.Key,
+          `${playlist.Entries.length} mídia(s) adicionada(s) à fila.`,
+        ),
+        Added: playlist.Entries.length,
+      };
+    },
+    GoToArea: (body) => {
+      console.log("[mock] GoToArea", body);
+      sendAdmin("AdminClose");
+      return true;
+    },
+  };
+
+  Object.assign(callbacks, adminCallbacks);
+
+  const openAdmin = () =>
+    sendAdmin("AdminOpen", {
+      Lang: LANG,
+      Settings: { QueueLimit: 50, PlaylistLimit: 200 },
+      Areas: adminAreas,
+      Live: adminLive,
+      Playlists: adminPlaylists,
+      Form: null,
+    });
+
   window.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : (input?.url ?? "");
     const match = /^https?:\/\/(?:hall|vrp|nui-fallback)\/(.+)$/.exec(url);
@@ -305,6 +781,8 @@ if (import.meta.env.DEV && isBrowser()) {
     close: () => send("hall:hide"),
     sync: (overrides) => sendSync(overrides),
     error: (message) => send("hall:error", { error: message }),
+    admin: () => openAdmin(),
+    adminClose: () => sendAdmin("AdminClose"),
   };
 
   const seed = () => {
@@ -321,6 +799,21 @@ if (import.meta.env.DEV && isBrowser()) {
       }
     }, 1000);
 
+    // Broadcast do snapshot administrativo, no mesmo intervalo da thread do
+    // server — exercita o caminho ao vivo do painel.
+    setInterval(() => {
+      for (const entry of adminLive) {
+        if (entry.Media.Playing && entry.Media.Duration) {
+          entry.Media.Time = Math.min(
+            entry.Media.Time + 2,
+            entry.Media.Duration,
+          );
+        }
+      }
+
+      sendAdmin("LiveUpdate", adminLive);
+    }, 2000);
+
     console.log(
       [
         "%c[mock] Helpers de teste (window.nui):",
@@ -328,6 +821,8 @@ if (import.meta.env.DEV && isBrowser()) {
         "  nui.close()                         // fecha",
         "  nui.sync({ media: {...} })          // força um hall:sync",
         "  nui.error('mensagem')               // dispara um toast de erro",
+        "  nui.admin()                         // abre o painel administrativo",
+        "  nui.adminClose()                    // fecha o painel administrativo",
       ].join("\n"),
       "font-weight:bold",
     );

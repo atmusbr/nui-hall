@@ -106,6 +106,38 @@ body {
   opacity: 0;
 }
 
+/* Fade rápido (troca de tela dentro do painel administrativo) */
+.fade-fast-enter-active,
+.fade-fast-leave-active {
+  transition-property: opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.15s;
+}
+.fade-fast-enter-from,
+.fade-fast-leave-to {
+  opacity: 0;
+}
+
+/* Listas com itens que entram/saem/reordenam (TransitionGroup) — o -move é o que
+   faz os itens restantes deslizarem para a nova posição em vez de saltarem. */
+.list-move,
+.list-enter-active,
+.list-leave-active {
+  transition-property: opacity, transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.25s;
+}
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+}
+/* Tira o item que sai do fluxo, senão os de baixo só começam a subir no fim. */
+.list-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
 /* Dropdown / lista (vem de baixo) */
 .fade-down-enter-active,
 .fade-down-leave-active {

@@ -12,6 +12,7 @@ const props = defineProps({
   params: {},
   tooltip: {},
   disabled: { type: Boolean, default: false },
+  size: { default: "sm" },
 });
 
 let defaultIcon = Eye;
@@ -59,7 +60,8 @@ switch (props.type) {
     v-tooltip="tooltip || defaultTooltip"
     :to="to ? { name: to, params: params } : undefined"
     :class="[
-      'w-7 h-7 min-w-7 rounded-md flex items-center justify-center transition-colors disabled:bg-white/10 disabled:text-white/30 disabled:hover:bg-white/15 disabled:cursor-not-allowed',
+      'rounded-md flex items-center justify-center transition-colors disabled:bg-white/10 disabled:text-white/30 disabled:hover:bg-white/15 disabled:cursor-not-allowed',
+      size === 'md' ? 'w-10 h-10 min-w-10' : 'w-7 h-7 min-w-7',
       classes,
     ]"
     :disabled="disabled"

@@ -3,6 +3,7 @@ import { ref } from "vue";
 import fetchNui from "@utils/fetchNui";
 import { resolveThumbnailUrl } from "@utils/format";
 import { notify } from "@stores/notifications";
+import { admin } from "@stores/admin";
 
 /**
  * Store principal da NUI do hall. Importa 1:1 o comportamento do antigo
@@ -164,6 +165,10 @@ export const useHallStore = defineStore("hall", () => {
 
   // --- atalhos de teclado globais (mesmo comportamento do app antigo) ---
   function handleKeyup(event) {
+    // O painel administrativo é um fluxo irmão, com o próprio tratamento de Escape.
+    // Sem esse guard, fechá-lo dispararia o hideUi da interface do jogador.
+    if (admin.isOpen) return;
+
     if (event.key === "Escape") {
       fetchNui("hideUi");
       visible.value = false;

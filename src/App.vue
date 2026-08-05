@@ -6,6 +6,7 @@ import { applyMainColor, fetchVrpMainHex } from "@utils/theme";
 import Toasts from "@components/Toasts.vue";
 import MediaPage from "@views/MediaPage.vue";
 import EffectsBar from "@components/EffectsBar.vue";
+import AdminPanel from "@components/AdminPanel.vue";
 import Scribble from "@icons/Scribble.vue";
 
 const hall = useHallStore();
@@ -118,6 +119,7 @@ onMounted(async () => {
         </div>
       </div>
     </Transition>
+    <AdminPanel />
     <Toasts />
   </div>
 </template>
