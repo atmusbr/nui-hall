@@ -7,7 +7,7 @@
  * Diferente dos demais painéis do projeto, não chama `registerTheme`: o hall
  * aplica a cor principal em App.vue (`applyMainColor`), e aqui só consumimos
  * `theme.grayscale`. O ícone decorativo é o Scribble (marca do hall), não o
- * Creative genérico.
+ * Scribble genérico.
  */
 import { admin, setLive, upsertPlaylist, removePlaylistLocal } from "@stores/admin";
 import { theme } from "@stores/theme";
@@ -65,83 +65,60 @@ useKeyboard("Escape", () => {
 </script>
 
 <template>
-  <div
-    :class="[
-      'absolute inset-0 size-full flex items-center justify-center',
-      admin.isOpen ? 'pointer-events-auto' : 'pointer-events-none',
-    ]"
-  >
+  <div :class="[
+    'absolute inset-0 size-full flex items-center justify-center',
+    admin.isOpen ? 'pointer-events-auto' : 'pointer-events-none',
+  ]">
     <Transition name="fade">
-      <div
-        v-if="admin.isOpen"
-        class="absolute z-0 top-0 left-0 size-full bg-default pointer-events-none"
-      >
+      <div v-if="admin.isOpen" class="absolute z-0 top-0 left-0 size-full bg-default pointer-events-none">
         <div class="opacity-50">
-          <Scribble
-            :class="[
-              'absolute -top-[25rem] -left-[17.5rem] w-[50rem] h-[50rem] opacity-5',
-              theme.grayscale ? 'text-white' : 'text-main',
-            ]"
-          />
-          <div
-            :class="[
-              'absolute -top-[34.5rem] -left-[30rem] w-[60rem] h-[60rem] opacity-40',
-              theme.grayscale
-                ? 'bg-shadow-circle-grayscale'
-                : 'bg-shadow-circle',
-            ]"
-          />
-          <Scribble
-            :class="[
-              'absolute -top-[29.5rem] -left-[25rem] w-[50rem] h-[50rem]',
-              theme.grayscale ? 'text-white opacity-50' : 'text-main',
-            ]"
-          />
-          <div
-            :class="[
-              'absolute -top-[17.5rem] -left-[15.5rem] w-[60rem] h-[60rem] opacity-20',
-              theme.grayscale
-                ? 'bg-shadow-circle-grayscale'
-                : 'bg-shadow-circle',
-            ]"
-          />
-          <Scribble
-            :class="[
-              'absolute -bottom-[14.5rem] -right-[12rem] w-[50rem] h-[50rem] opacity-5',
-              theme.grayscale ? 'text-white' : 'text-main',
-            ]"
-          />
-          <div
-            :class="[
-              'absolute -bottom-[15rem] -right-[8.25rem] w-[46rem] h-[45rem] opacity-40',
-              theme.grayscale
-                ? 'bg-shadow-circle-grayscale'
-                : 'bg-shadow-circle',
-            ]"
-          />
-          <Scribble
-            :class="[
-              'absolute -bottom-[12.5rem] -right-[5.75rem] w-[36rem] h-[35rem]',
-              theme.grayscale ? 'text-white opacity-50' : 'text-main',
-            ]"
-          />
-          <div
-            :class="[
-              'absolute -bottom-[20.5rem] -right-[17.5rem] w-[60rem] h-[60rem] opacity-20',
-              theme.grayscale
-                ? 'bg-shadow-circle-grayscale'
-                : 'bg-shadow-circle',
-            ]"
-          />
+          <Scribble :class="[
+            'absolute -top-[25rem] -left-[17.5rem] w-[50rem] h-[50rem] opacity-5',
+            theme.grayscale ? 'text-white' : 'text-main',
+          ]" />
+          <div :class="[
+            'absolute -top-[34.5rem] -left-[30rem] w-[60rem] h-[60rem] opacity-40',
+            theme.grayscale
+              ? 'bg-shadow-circle-grayscale'
+              : 'bg-shadow-circle',
+          ]" />
+          <Scribble :class="[
+            'absolute -top-[29.5rem] -left-[25rem] w-[50rem] h-[50rem]',
+            theme.grayscale ? 'text-white opacity-50' : 'text-main',
+          ]" />
+          <div :class="[
+            'absolute -top-[17.5rem] -left-[15.5rem] w-[60rem] h-[60rem] opacity-20',
+            theme.grayscale
+              ? 'bg-shadow-circle-grayscale'
+              : 'bg-shadow-circle',
+          ]" />
+          <Scribble :class="[
+            'absolute -bottom-[14.5rem] -right-[12rem] w-[50rem] h-[50rem] opacity-5',
+            theme.grayscale ? 'text-white' : 'text-main',
+          ]" />
+          <div :class="[
+            'absolute -bottom-[15rem] -right-[8.25rem] w-[46rem] h-[45rem] opacity-40',
+            theme.grayscale
+              ? 'bg-shadow-circle-grayscale'
+              : 'bg-shadow-circle',
+          ]" />
+          <Scribble :class="[
+            'absolute -bottom-[12.5rem] -right-[5.75rem] w-[36rem] h-[35rem]',
+            theme.grayscale ? 'text-white opacity-50' : 'text-main',
+          ]" />
+          <div :class="[
+            'absolute -bottom-[20.5rem] -right-[17.5rem] w-[60rem] h-[60rem] opacity-20',
+            theme.grayscale
+              ? 'bg-shadow-circle-grayscale'
+              : 'bg-shadow-circle',
+          ]" />
         </div>
       </div>
     </Transition>
 
     <Transition name="zoom">
-      <div
-        v-if="admin.isOpen"
-        class="relative w-[87rem] h-[51rem] rounded-2xl p-10 flex items-stretch gap-8 bg-from/90 ring-1 ring-white/10 overflow-hidden"
-      >
+      <div v-if="admin.isOpen"
+        class="relative w-[87rem] h-[51rem] rounded-2xl p-10 flex items-stretch gap-8 bg-from/90 ring-1 ring-white/10 overflow-hidden">
         <!-- Sem Transition na troca de tela: a sidebar é parte da tela, e animá-la
              junto faria a lista de áreas piscar a cada clique nas abas. Cada tela
              anima só o próprio conteúdo (fade-fast com :key), como nos outros painéis. -->
