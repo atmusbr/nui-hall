@@ -19,7 +19,6 @@ import {
 import { theme } from "@stores/theme";
 import { formatTime, resolveTitle, resolveThumbnailUrl } from "@utils/format";
 import fetchNui from "@utils/fetchNui";
-import { notify } from "@stores/notifications";
 import AreaSidebar from "@components/AreaSidebar.vue";
 import AdminTabs from "@components/AdminTabs.vue";
 import Container from "@components/Container.vue";
@@ -81,16 +80,6 @@ async function send(callback, payload) {
     if (response?.Live) patchLive(response.Live);
     if (response?.Queue) {
       setQueue({ Key: admin.selectedKey, Queue: response.Queue });
-    }
-
-    if (response && response.Success === false) {
-      notify({
-        type: "vermelho",
-        title: "Hall",
-        text: response.Message || "Não foi possível concluir a ação.",
-      });
-    } else if (response?.Message) {
-      notify({ type: "verde", title: "Hall", text: response.Message });
     }
 
     return response;
@@ -158,13 +147,7 @@ async function saveAsPlaylist() {
       })),
     });
 
-    notify({
-      type: response?.Success ? "verde" : "vermelho",
-      title: "Hall",
-      text: response?.Message || "Não foi possível salvar a playlist.",
-    });
-
-    if (response?.Success) closeDialog("saveAsPlaylist");
+    if (response) closeDialog("saveAsPlaylist");
   } finally {
     busy.value = false;
   }

@@ -99,13 +99,7 @@ async function apply() {
       setQueue({ Key: targetKey.value, Queue: response.Queue });
     }
 
-    notify({
-      type: response?.Success ? "verde" : "vermelho",
-      title: "Hall",
-      text: response?.Message || "Não foi possível aplicar a playlist.",
-    });
-
-    if (response?.Success) emit("applied", response);
+    if (response) emit("applied", response);
   } finally {
     loading.value = false;
   }

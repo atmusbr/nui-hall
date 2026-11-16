@@ -19,7 +19,6 @@ import {
 import { theme } from "@stores/theme";
 import { formatTime, resolveTitle, resolveThumbnailUrl } from "@utils/format";
 import fetchNui from "@utils/fetchNui";
-import { notify } from "@stores/notifications";
 import AdminTabs from "@components/AdminTabs.vue";
 import Container from "@components/Container.vue";
 import Dropdown from "@components/Dropdown.vue";
@@ -131,13 +130,8 @@ async function save() {
       Entries: form.value.Entries,
     });
 
-    notify({
-      type: response?.Success ? "verde" : "vermelho",
-      title: "Hall",
-      text: response?.Message || "Não foi possível salvar a playlist.",
-    });
 
-    if (response?.Success) {
+    if (response) {
       upsertPlaylist(response.AreaId, response.Playlist);
       admin.selectedPlaylistId = response.Playlist.Id;
       form.value.Id = response.Playlist.Id;
@@ -159,13 +153,8 @@ async function remove() {
       Id: form.value.Id,
     });
 
-    notify({
-      type: response?.Success ? "verde" : "vermelho",
-      title: "Hall",
-      text: response?.Message || "Não foi possível excluir a playlist.",
-    });
 
-    if (response?.Success) {
+    if (response) {
       removePlaylistLocal(areaId.value, form.value.Id);
       form.value = null;
     }

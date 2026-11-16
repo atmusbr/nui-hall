@@ -1,4 +1,6 @@
 <script setup>
+import { useNuiEvent } from "@composables/useNuiEvent";
+import { notify } from "@stores/notifications";
 import { onMounted } from "vue";
 import { useHallStore } from "@stores/hall";
 import { theme } from "@stores/theme";
@@ -17,6 +19,11 @@ const onAvatarError = (e) => {
 
 onMounted(async () => {
   applyMainColor(await fetchVrpMainHex());
+});
+
+useNuiEvent("Notify", (payload) => {
+  const { Title, Message, Type } = payload ?? {};
+  if (Message) notify({ type: Type, title: Title, text: Message });
 });
 </script>
 

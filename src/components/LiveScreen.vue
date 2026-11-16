@@ -17,7 +17,6 @@ import {
 } from "@stores/admin";
 import { theme } from "@stores/theme";
 import fetchNui from "@utils/fetchNui";
-import { notify } from "@stores/notifications";
 import AreaSidebar from "@components/AreaSidebar.vue";
 import AdminTabs from "@components/AdminTabs.vue";
 import AdminPlayer from "@components/AdminPlayer.vue";
@@ -151,7 +150,6 @@ function roles(player) {
   return list;
 }
 
-/** Todo callback de ação retorna { Success, Message, Live } — tratamento único. */
 async function send(callback, payload) {
   if (busy.value || !selectedLive.value) return null;
 
@@ -162,17 +160,7 @@ async function send(callback, payload) {
       ...payload,
     });
 
-    if (response?.Live) patchLive(response.Live);
-
-    if (response && response.Success === false) {
-      notify({
-        type: "vermelho",
-        title: "Hall",
-        text: response.Message || "Não foi possível concluir a ação.",
-      });
-    } else if (response?.Message) {
-      notify({ type: "verde", title: "Hall", text: response.Message });
-    }
+    if (response) patchLive(response);
 
     return response;
   } finally {

@@ -11,6 +11,18 @@
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
+
+  const notifyResult = (success, message, result = success) => {
+    if (message) {
+      window.postMessage({
+        Action: "Notify",
+        Payload: { Title: success ? "Sucesso" : "Atenção", Message: message, Type: success ? "verde" : "amarelo" },
+      }, "*");
+    }
+
+    return result;
+  };
+
   const RESOURCE = "hall";
   const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
   const BACKGROUND_URL = "https://cdn.atmus.dev.br/background.jpg";
@@ -507,12 +519,7 @@ if (import.meta.env.DEV && isBrowser()) {
 
   const adminResult = (key, message) => {
     syncQueueCount(key);
-    return {
-      Success: true,
-      Message: message,
-      Live: liveByKey(key),
-      Queue: queuePayload(key),
-    };
+    return notifyResult(true, message, { Live: liveByKey(key), Queue: queuePayload(key) });
   };
 
   const adminCallbacks = {
@@ -523,7 +530,7 @@ if (import.meta.env.DEV && isBrowser()) {
     Queue: (body) => ({ Key: body.Key, Queue: queuePayload(body.Key) }),
     Media: (body) => {
       const entry = liveByKey(body.Key);
-      if (!entry) return { Success: false, Message: "Área não encontrada." };
+      if (!entry) return notifyResult(false, "Área não encontrada.");
 
       const queue = queueOf(body.Key);
 
@@ -567,7 +574,8 @@ if (import.meta.env.DEV && isBrowser()) {
           break;
       }
 
-      return adminResult(body.Key);
+      syncQueueCount(body.Key);
+      return entry;
     },
     QueueAction: (body) => {
       const queue = queueOf(body.Key);
@@ -609,6 +617,7 @@ if (import.meta.env.DEV && isBrowser()) {
     QueueAdd: (body) => {
       const queue = queueOf(body.Key);
       const entries = body.Entries || [];
+      if (!entries.length) return notifyResult(false, "Nenhuma mídia válida.");
       queue.push(...entries);
 
       return {
@@ -619,7 +628,7 @@ if (import.meta.env.DEV && isBrowser()) {
     },
     Effects: (body) => {
       const entry = liveByKey(body.Key);
-      if (!entry) return { Success: false, Message: "Área não encontrada." };
+      if (!entry) return notifyResult(false, "Área não encontrada.");
 
       if (body.Action === "toggle" && body.Setting) {
         entry.Settings[body.Setting] = !entry.Settings[body.Setting];
@@ -639,12 +648,12 @@ if (import.meta.env.DEV && isBrowser()) {
       }
 
       console.log("[mock] Effects", body);
-      return { Success: true, Live: entry };
+      return entry;
     },
     KickController: (body) => {
       const entry = liveByKey(body.Key);
       if (!entry?.Controller)
-        return { Success: false, Message: "Nenhum controlador ativo." };
+        return notifyResult(false, "Nenhum controlador ativo.");
 
       entry.Players = entry.Players.map((player) => ({
         ...player,
@@ -653,13 +662,12 @@ if (import.meta.env.DEV && isBrowser()) {
       }));
       entry.Controller = null;
 
-      return { Success: true, Message: "Controlador removido.", Live: entry };
+      return notifyResult(true, "Controlador removido.", entry);
     },
-    Resync: (body) => ({
-      Success: true,
-      Message: "Área sincronizada.",
-      Live: liveByKey(body.Key),
-    }),
+    Resync: (body) => {
+      const entry = liveByKey(body.Key);
+      return entry ? notifyResult(true, "Área sincronizada.", entry) : false;
+    },
     SavePlaylist: (body) => {
       const list = (adminPlaylists[body.AreaId] ??= []);
       const entries = body.Entries || [];
@@ -681,30 +689,25 @@ if (import.meta.env.DEV && isBrowser()) {
 
       sendAdmin("PlaylistUpdated", { AreaId: body.AreaId, Playlist: playlist });
 
-      return {
-        Success: true,
-        Message: body.Id ? "Playlist atualizada." : "Playlist criada.",
-        AreaId: body.AreaId,
-        Playlist: playlist,
-      };
+      return notifyResult(true, body.Id ? "Playlist atualizada." : "Playlist criada.", { AreaId: body.AreaId, Playlist: playlist });
     },
     DeletePlaylist: (body) => {
       const list = adminPlaylists[body.AreaId] || [];
       const index = list.findIndex((item) => item.Id === body.Id);
       if (index === -1)
-        return { Success: false, Message: "Playlist não encontrada." };
+        return notifyResult(false, "Playlist não encontrada.");
 
       list.splice(index, 1);
       sendAdmin("PlaylistRemoved", { AreaId: body.AreaId, Id: body.Id });
 
-      return { Success: true, Message: "Playlist excluída." };
+      return notifyResult(true, "Playlist excluída.");
     },
     ApplyPlaylist: (body) => {
       const playlist = (adminPlaylists[body.AreaId] || []).find(
         (item) => item.Id === body.Id,
       );
       if (!playlist)
-        return { Success: false, Message: "Playlist não encontrada." };
+        return notifyResult(false, "Playlist não encontrada.");
 
       const queue = queueOf(body.Key);
       if (body.Mode === "replace") queue.length = 0;
